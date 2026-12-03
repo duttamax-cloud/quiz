@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light only">
+<meta name="theme-color" content="#14213d">
+<title>Quiz</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Playfair+Display:wght@600;700&display=swap">
+<style>
+:root{color-scheme:light;--cream:#faf4e8;--card:#fffdf8;--navy:#14213d;--rust:#b7410e;--green:#2e7d4f;--line:#e5dcc8;--ink:#26304a}
+*{box-sizing:border-box}
+body{margin:0;-webkit-text-size-adjust:100%;text-size-adjust:100%;background:var(--cream);color:var(--ink);font:16px/1.55 'DM Sans',system-ui,sans-serif}
+h1,h2{font-family:'Playfair Display',Georgia,serif}
+.bar{position:-webkit-sticky;position:sticky;top:0;z-index:9;background:var(--navy);color:#fff;display:flex;align-items:center;gap:14px;padding:10px 16px;box-shadow:0 2px 8px #0003}
+.track{flex:1;height:10px;background:#ffffff26;border-radius:9px;overflow:hidden}
+#fill{display:block;height:100%;width:0;background:var(--green);transition:width .3s}
+.bar span{font-size:13px;white-space:nowrap}
+#tm{font-weight:700;font-variant-numeric:tabular-nums;background:var(--rust);padding:2px 10px;border-radius:6px}
+#tm.low{animation:p 1s infinite}@keyframes p{50%{opacity:.5}}
+.hero{background:var(--navy);color:#fff;padding:34px 16px 40px;text-align:center;border-bottom:5px solid var(--rust)}
+.hero h1{margin:0 0 6px;font-size:clamp(24px,5vw,38px)}
+.hero p{margin:0;color:#d9dcea}
+.chips{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:18px 0 12px}
+.chips b{background:#ffffff1a;border:1px solid #ffffff40;border-radius:20px;padding:4px 14px;font-weight:500}
+.sec{font-size:14px;color:#f1c9b6}
+main{max-width:760px;margin:0 auto;padding:20px 14px 60px}
+h2{color:var(--navy);margin:34px 0 4px;font-size:26px}
+h2 small{display:block;font:400 14px 'DM Sans',sans-serif;color:#6b6f80}
+.card{position:relative;background:var(--card);border:1px solid var(--line);border-left:5px solid var(--line);border-radius:10px;padding:16px 16px 14px;margin:14px 0;transition:.2s}
+.card.ok{border-left-color:var(--green)}
+.card p{margin:0 40px 10px 0}
+.mk{position:absolute;right:14px;bottom:12px;font-size:12px;color:var(--rust);font-weight:700}
+.tick{position:absolute;right:12px;top:12px;width:26px;height:26px;border-radius:50%;background:var(--green);color:#fff;font-style:normal;display:none;align-items:center;justify-content:center;font-size:15px}
+.card.ok .tick{display:flex}
+textarea,input,.opt,.btn{-webkit-appearance:none;appearance:none}
+textarea,input{width:100%;font:inherit;padding:10px 12px;border:1px solid #cfc5ae;border-radius:8px;background:#fff;color:var(--ink)}
+textarea{resize:vertical;min-height:90px}
+textarea:focus,input:focus{outline:2px solid var(--rust);border-color:var(--rust)}
+.card small{color:#6b6f80;font-size:12px}
+.id{display:grid;gap:12px;grid-template-columns:1fr 1fr;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px;margin-top:18px}
+.id label{font-weight:700;font-size:14px;display:block;margin-bottom:4px}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.opt{-webkit-tap-highlight-color:transparent;font:inherit;text-align:left;background:#fff;border:1.5px solid #cfc5ae;border-radius:8px;padding:9px 12px;cursor:pointer;color:var(--ink);display:flex;gap:10px;transition:.15s}
+.opt b{color:var(--rust)}
+.opt:hover{border-color:var(--rust)}
+.opt.sel{background:var(--rust);border-color:var(--rust);color:#fff}.opt.sel b{color:#fff}
+.opt.good{background:#e3f3e9;border-color:var(--green);color:#14532d}.opt.good b{color:var(--green)}
+.opt.bad{background:#fbe4dc;border-color:var(--rust);color:#7a2a08}
+.done .opt,.done textarea{pointer-events:none}
+.sub{text-align:center;margin-top:30px}
+#cnt{font-weight:700;color:var(--navy);margin-bottom:10px}
+.btn{font:700 16px 'DM Sans',sans-serif;background:var(--rust);color:#fff;border:0;border-radius:8px;padding:12px 28px;cursor:pointer;margin:4px}
+.btn.alt{background:var(--navy)}
+.btn:disabled{opacity:.5;cursor:default}
+#msg{color:var(--rust);min-height:22px;margin-top:8px;font-size:14px}
+#rm{color:var(--rust);font-size:14px;min-height:20px}
+#res{display:none;background:var(--card);border:2px solid var(--navy);border-radius:12px;padding:22px;margin-top:26px;text-align:center}
+#res h2{margin:0 0 6px}
+.big{font:700 44px 'Playfair Display',serif;color:var(--rust)}
+.cnts{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:14px 0}
+.cnts div{min-width:100px;padding:8px 14px;border-radius:8px;background:var(--cream);border:1px solid var(--line)}
+.cnts b{display:block;font-size:24px}
+.g b{color:var(--green)}.r b{color:var(--rust)}
+@media(max-width:600px){.opts,.id{grid-template-columns:1fr}.bar span.l{display:none}}
+</style>
+</head>
+<body>
+<div class="bar"><span class="l">Progress</span><div class="track"><i id="fill"></i></div><span id="pc">0 of 20</span><span id="tm">20:00</span></div>
+<header class="hero">
+<h1>Quiz</h1>
+<p>Fisheries Extension Education · 2nd Year BFSc</p>
+<div class="chips"><b>20 Questions</b><b>30 Marks</b><b>20 Minutes</b></div>
+<div class="sec">Part I: 5 short-answer questions × 3 marks = 15 &nbsp;|&nbsp; Part II: 15 MCQs × 1 mark = 15</div>
+</header>
+<main id="app">
+<div class="id"><div><label for="nm">Your Name</label><input id="nm" autocomplete="name" placeholder="Full name"></div><div><label for="rg">Reg. No.</label><input id="rg" placeholder="Registration number"></div></div>
+<h2>Part I<small>Short answer · 3 marks each · typed answers are marked manually</small></h2>
+<div id="p1"></div>
+<h2>Part II<small>Multiple choice · 1 mark each · choose one option</small></h2>
+<div id="p2"></div>
+<div class="sub"><div id="cnt">0 of 20 questions answered</div><button class="btn" id="sub">Submit Quiz</button><div id="msg"></div></div>
+<section id="res"></section>
+</main>
+<script>
+const TO='manaspratim.dutta@avfu.ac.in',K='fees_quiz_extension_adoption_v1',DUR=12e5,L='ABCD';
+const SA=[
+'Why is extension called an out-of-school system of education?',
+'List any four factors to be considered in the selection of extension teaching methods.',
+'Differentiate between result demonstration and method demonstration (any two points).',
+'Name the five adopter categories in the order in which they adopt an innovation.',
+'State any two merits and any two demerits of farm and home visits.'];
+const MC=[
+['The literal meaning of the word “extension” is:',['Stretching out','Bringing in','Handing over','Reaching up']],
+['The term “extension education” was first coined in 1873 by:',['Oxford University','Harvard University','Cambridge University','University of Illinois']],
+['In India, extension primarily started with the Gurgaon project, organised in 1920 by:',['S.K. Dey','Albert Mayer','F.L. Brayne','Spencer Hatch']],
+['The classification of extension teaching methods that is most widely followed is according to:',['Use','Form','Function','Cost']],
+['Which of the following is a mass contact method?',['Farm and home visit','Method demonstration','Office call','Radio and TV']],
+['A result demonstration is conducted by:',['The extension worker alone','A scientist','A village leader only','A farmer under the direct supervision of an extension worker']],
+['The main purpose of a method demonstration is to:',['Prove the value of a recommended practice on the local farm','Teach a new skill or an old one in an improved way','Collect cost data over a long period','Conduct an experiment']],
+['In which type of panel do members deliver speeches?',['Question-Answer panel','Conversational panel','Set speech panel','Open panel']],
+['A small group formed for a specific task within a limited time, and a form of brainstorming, is a:',['Symposium','Buzz session','Seminar','Workshop']],
+['The best method for presenting information to a large number of persons in a short period, though only one-way communication, is the:',['Lecture','Role playing','Debate','Forum']],
+['The ideal duration of a radio talk is:',['2 minutes','10 minutes','30 minutes','45 minutes']],
+['The average speed of speech for a radio talk should be about:',['75 words per minute','100 words per minute','125 words per minute','150 words per minute']],
+['For a group of 30–50 people, the recommended size of flash cards is:',['11 × 14 inches','8 × 10 inches','44 × 56 inches','22 × 28 inches']],
+['Which adopter category is the last to adopt an innovation, and is the most localite with traditional values?',['Innovators','Early majority','Late majority','Laggards']],
+['Which adopter category has the most opinion leadership, with potential adopters looking to them for advice?',['Innovators','Early adopters','Early majority','Late majority']]];
+let warned=false;
+const KEY='dnRhUwEDAwR3dmJRAQMD',A=atob(KEY).split('').map((c,i)=>(c.charCodeAt(0)^'FFSc2026'.charCodeAt(i%8))-48);
+const N=SA.length+MC.length,$=id=>document.getElementById(id);
+let S;try{S=JSON.parse(localStorage.getItem(K))}catch(e){}
+if(!S||!S.end)S={n:'',r:'',sa:SA.map(()=>''),mc:MC.map(()=>-1),end:Date.now()+DUR,done:false};
+const save=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}};
+const ans=()=>S.sa.filter(x=>x.trim()).length+S.mc.filter(x=>x>=0).length;
+const score=()=>{let c=0,w=0,s=0;MC.forEach((m,i)=>S.mc[i]<0?s++:S.mc[i]===A[i]?c++:w++);return{c,w,s}};
+
+$('p1').innerHTML=SA.map((q,i)=>`<div class="card" id="s${i}"><i class="tick">✓</i><p><b>${i+1}.</b> ${q}</p><textarea data-i="${i}" placeholder="Type your answer here…"></textarea><small></small><span class="mk">3 marks</span></div>`).join('');
+$('p2').innerHTML=MC.map((m,i)=>`<div class="card" id="m${i}"><i class="tick">✓</i><p><b>${SA.length+i+1}.</b> ${m[0]}</p><div class="opts">${m[1].map((o,j)=>`<button type="button" class="opt" data-q="${i}" data-o="${j}"><b>${L[j]}</b><span>${o}</span></button>`).join('')}</div><span class="mk" style="position:static;display:block;text-align:right;margin-top:6px">1 mark</span></div>`).join('');
+document.querySelectorAll('textarea').forEach(t=>t.value=S.sa[t.dataset.i]||'');
+$('nm').value=S.n;$('rg').value=S.r;
+
+function upd(){
+ warned=false;
+ SA.forEach((_,i)=>{const c=$('s'+i),v=S.sa[i].trim().length>0;c.classList.toggle('ok',v);c.querySelector('small').textContent=S.sa[i].length+' characters'});
+ MC.forEach((m,i)=>{const c=$('m'+i);c.classList.toggle('ok',S.mc[i]>=0);
+  c.querySelectorAll('.opt').forEach((b,j)=>{b.classList.toggle('sel',S.mc[i]===j&&!S.done);
+   if(S.done){b.classList.toggle('good',S.mc[i]===j&&j===A[i]);b.classList.toggle('bad',S.mc[i]===j&&j!==A[i])}})});
+ const a=ans();$('fill').style.width=a/N*100+'%';$('pc').textContent=a+' of '+N;$('cnt').textContent=a+' of '+N+' questions answered';
+}
+document.addEventListener('input',e=>{
+ if(S.done)return;const t=e.target;
+ if(t.dataset.i!==undefined)S.sa[t.dataset.i]=t.value;else if(t.id==='nm')S.n=t.value;else if(t.id==='rg')S.r=t.value;
+ save();upd();
+});
+document.addEventListener('click',e=>{
+ const b=e.target.closest('.opt');if(!b||S.done)return;
+ S.mc[b.dataset.q]=+b.dataset.o;save();upd();
+});
+
+function body(lim){const{c,w,s}=score(),t=x=>lim&&x.length>lim?x.slice(0,lim)+'… [shortened]':x;
+ return['Name: '+(S.n||'-'),'Reg. No.: '+(S.r||'-'),'Submitted: '+S.ts+(S.auto?' (auto-submitted: time up)':''),'',
+ 'PART I - SHORT ANSWERS (manual review)',...SA.map((_,i)=>'Q'+(i+1)+': '+t(S.sa[i].trim()||'(no answer)')),'',
+ 'PART II - MCQ',...MC.map((m,i)=>'Q'+(SA.length+i+1)+': '+(S.mc[i]<0?'Not answered ✗':L[S.mc[i]]+(S.mc[i]===A[i]?' ✓':' ✗'))),'',
+ 'SCORE: MCQ '+c+' / '+MC.length+' | Correct '+c+' | Incorrect '+w+' | Skipped '+s+' | Short answers: manual review'].join('\n')}
+function fb(t){const a=document.createElement('textarea');a.value=t;a.setAttribute('readonly','');a.style.cssText='position:fixed;top:0;left:0;opacity:0;font-size:16px';document.body.appendChild(a);a.focus();a.select();try{a.setSelectionRange(0,t.length)}catch(e){}let ok=false;try{ok=document.execCommand('copy')}catch(e){}document.body.removeChild(a);return ok}
+function copyText(t){if(navigator.clipboard&&window.isSecureContext)return navigator.clipboard.writeText(t).then(()=>true,()=>fb(t));return Promise.resolve(fb(t))}
+function mail(){
+ const sub='Quiz Submission — '+(S.n||'-')+' ('+(S.r||'-')+')',pre='mailto:'+TO+'?subject='+encodeURIComponent(sub)+'&body=',enc=b=>pre+encodeURIComponent(b.replace(/\n/g,'\r\n'));
+ let u=enc(body()),lim=0,cut=false;
+ for(lim=300;u.length>1900&&lim>=8;lim=Math.floor(lim*.7)){u=enc(body(lim));cut=true}
+ if(cut&&$('rm'))$('rm').textContent='Long answers may be shortened in the email. Use Copy Answers or Download Answers to send the full text.';
+ const a=document.createElement('a');a.href=u;a.style.display='none';document.body.appendChild(a);a.click();document.body.removeChild(a);
+}
+function copyAns(){copyText(body()).then(ok=>{$('rm').textContent=ok?'Answers copied. Paste them into an email to '+TO+'.':'Copy is blocked in this browser. Use Download Answers instead.'})}
+function dl(){
+ const b=new Blob(['\ufeff'+body()],{type:'text/plain;charset=utf-8'}),a=document.createElement('a');
+ a.href=URL.createObjectURL(b);a.download='Quiz_'+(S.r||'answers').replace(/[^\w-]/g,'_')+'.txt';
+ document.body.appendChild(a);a.click();document.body.removeChild(a);setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+ $('rm').textContent='Answers downloaded. Email the file to '+TO+'.';
+}
+function showRes(){
+ const{c,w,s}=score(),r=$('res');
+ r.innerHTML=`<h2>Results</h2><div>${S.auto?'Time was up, so your answers were submitted automatically.':'Your answers have been submitted.'}</div>
+ <div class="big">${c} / ${MC.length}</div><div>MCQ score (Part II)</div>
+ <div class="cnts"><div class="g"><b>${c}</b>Correct</div><div class="r"><b>${w}</b>Incorrect</div><div><b>${s}</b>Skipped</div></div>
+ <p>Part I short answers: <b>manual review</b> by your teacher.</p>
+ <button class="btn alt" onclick="mail()">Send Answers to Teacher</button><button class="btn" onclick="copyAns()">Copy Answers</button><button class="btn" onclick="dl()">Download Answers</button><p id="rm"></p>
+ <p style="font-size:13px;color:#6b6f80">Your email app opens with the message ready for ${TO}. Press Send there. If no email app opens (some browsers and computers have none set up), use Copy Answers or Download Answers and email them yourself.</p>`;
+ r.style.display='block';
+}
+function lock(){document.body.classList.add('done');document.querySelectorAll('textarea,input').forEach(e=>e.disabled=true);$('sub').disabled=true;upd()}
+function submit(auto){
+ if(S.done)return;
+ if(!auto){
+  if(!S.n.trim()||!S.r.trim()){$('msg').textContent='Please enter your name and registration number before submitting.';$('nm').scrollIntoView({block:'center'});$('nm').focus();return}
+  const u=N-ans();if(u&&!warned){warned=true;$('msg').textContent=u+' question(s) still unanswered. Press Submit Quiz again to submit anyway.';return}
+ }
+ $('msg').textContent='';S.done=true;S.auto=!!auto;S.ts=new Date().toLocaleString();save();lock();showRes();
+ $('res').scrollIntoView({behavior:'smooth'});mail();
+}
+$('sub').onclick=()=>submit(false);
+
+function tick(){
+ const t=$('tm');
+ if(S.done){t.textContent='Submitted';t.classList.remove('low');return}
+ const r=S.end-Date.now();
+ if(r<=0){t.textContent='00:00';submit(true);return}
+ const m=Math.floor(r/6e4),s=Math.floor(r%6e4/1e3);
+ t.textContent=(m<10?'0':'')+m+':'+(s<10?'0':'')+s;t.classList.toggle('low',r<12e4);
+}
+upd();if(S.done){lock();showRes()}
+tick();setInterval(tick,500);document.addEventListener('visibilitychange',tick);window.addEventListener('pageshow',tick);
+</script>
+</body>
+</html>
